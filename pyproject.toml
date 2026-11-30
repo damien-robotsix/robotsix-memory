@@ -39,14 +39,14 @@ required-version = ">=0.12.5"
 # memory's newer robotsix-http rev, which satisfies llmio's ">= 0.3.2" floor, so
 # the conflicting transitive git URLs collapse onto one rev.
 override-dependencies = [
-    "robotsix-http @ git+https://github.com/damien-robotsix/robotsix-http.git@a77b6b11e2e24f23421051e4388a9130eb2b93c5",
+    "robotsix-http @ git+https://github.com/damien-robotsix/robotsix-http.git@7a75566f9a18168fe310f25e9b385bc98d99348e",
 ]
 
 [tool.uv.sources]
-robotsix-config = { git = "https://github.com/damien-robotsix/robotsix-config.git", rev = "8b9fa37f53b179986ca8b8f603d8786b9aa06018" }
-robotsix-http = { git = "https://github.com/damien-robotsix/robotsix-http.git", rev = "a77b6b11e2e24f23421051e4388a9130eb2b93c5" }
-robotsix-llmio = { git = "https://github.com/damien-robotsix/robotsix-llmio.git", rev = "d82bf43a4de36acf5b8ef3ce9442c5cf9a6621c9" }
-robotsix-modules = { git = "https://github.com/damien-robotsix/robotsix-modules.git", rev = "8fed749b0913c3dcb2200ada5cf6cf14f9f9f6ea" }
+robotsix-config = { git = "https://github.com/damien-robotsix/robotsix-config.git", rev = "0fb376277c0e42106f58bcf15cdf43b455d8389d" }
+robotsix-http = { git = "https://github.com/damien-robotsix/robotsix-http.git", rev = "7a75566f9a18168fe310f25e9b385bc98d99348e" }
+robotsix-llmio = { git = "https://github.com/damien-robotsix/robotsix-llmio.git", rev = "66ca8924ec663567e69ff0333e5ca517242f8e53" }
+robotsix-modules = { git = "https://github.com/damien-robotsix/robotsix-modules.git", rev = "fb05f738ba457a63354f810e2ca82df73e7bd24f" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/robotsix_memory"]
