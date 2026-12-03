@@ -15,8 +15,8 @@ modules:
       - src/robotsix_memory/__init__.py
       - src/robotsix_memory/main.py
       - tests/api/test_api.py
-      - tests/unit/test_metrics.py
-      - tests/unit/test_middleware.py
+      - tests/api/test_metrics.py
+      - tests/api/test_middleware.py
     dependencies:
       - chat-skill
       - config
