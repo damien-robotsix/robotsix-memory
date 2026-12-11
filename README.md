@@ -100,6 +100,11 @@ scrape_configs:
 > only from the Prometheus scraper / internal network) or front it with
 > an authenticating reverse proxy. Never publish it to the internet.
 
+## Standards
+
+This repository follows the conventions in
+[robotsix-standards](https://github.com/damien-robotsix/robotsix-standards).
+
 ## Development
 
 ```bash
