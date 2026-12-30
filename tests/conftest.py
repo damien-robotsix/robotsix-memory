@@ -1,4 +1,4 @@
-"""Shared respx fixtures for the robotsix-memory test suite.
+"""Shared respx fixtures and the shared Hindsight client for the test suite.
 
 The Hindsight routes are registered once here (the respx
 "pre-configured router" pattern) so individual tests attach only the
@@ -7,19 +7,24 @@ for request-body assertions. Route strings live in exactly one place.
 
 Fixture shapes mirror the live Hindsight 0.9.2 REST API (retain = POST
 /memories, recall = POST /memories/recall).
+
+The root conftest also hosts the shared ``hs_client`` fixture (a bare
+``HindsightClient`` bound to the same base URL the respx routes mock),
+alongside ``hindsight_mock``, so both the unit tier and the API tier can
+consume it.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from types import SimpleNamespace
 
 import httpx
 import pytest
 import respx
 
-from robotsix_memory.hindsight_client import bank_id
+from robotsix_memory.hindsight_client import HindsightClient, bank_id
 from robotsix_memory.main import settings
 
 
@@ -97,3 +102,19 @@ def hindsight_mock() -> Iterator[SimpleNamespace]:
             ),
         }
         yield SimpleNamespace(router=router, routes=routes, bank=OPERATOR_BANK)
+
+
+@pytest.fixture
+async def hs_client() -> AsyncIterator[HindsightClient]:
+    """A client bound to the same base URL the shared respx routes mock.
+
+    The pooled ``httpx.AsyncClient`` is created at construction and closed
+    on teardown.
+    """
+    client = HindsightClient(
+        settings.hindsight_url,
+        timeout=settings.request_timeout,
+        retain_timeout=settings.retain_timeout,
+    )
+    yield client
+    await client.aclose()
