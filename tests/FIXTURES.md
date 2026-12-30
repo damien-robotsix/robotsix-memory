@@ -9,13 +9,13 @@ how to migrate older tests onto the shared layout.
 
 ```
 tests/
-├── conftest.py                     # shared respx routes: hindsight_mock
+├── conftest.py                     # shared respx routes: hindsight_mock + hs_client
 ├── test_config.py                  # settings / config-file tests
 ├── test_config_doc.py              # docs/configuration.md ↔ Settings sync
 ├── test_config_schema.py
 ├── test_gen_schema.py
 ├── unit/                           # pure HindsightClient request/response shaping
-│   ├── conftest.py                 # hs_client fixture (no FastAPI app)
+├── hindsight_client/
 │   └── test_hindsight_client.py
 └── api/                            # FastAPI endpoint / HTTP-contract tests
     └── test_api.py
@@ -56,13 +56,14 @@ touch only the routes it cares about. The fixture mirrors the live
 Hindsight 0.9.2 REST API (retain = `POST …/memories`,
 recall = `POST …/memories/recall`).
 
-### `hs_client` (`tests/unit/conftest.py`)
+### `hs_client` (`tests/conftest.py`)
 
 A bare `HindsightClient` bound to the same base URL the shared respx
-routes mock. Available only to the unit tier. The instance owns one
-pooled `httpx.AsyncClient` (created at construction, closed when the
-fixture tears down), so the unit tier exercises the same pooled-client
-path the app uses.
+routes mock. Available app-wide to every test under `tests/` (both the
+unit tier and the API tier), defined in `tests/conftest.py` alongside
+`hindsight_mock`. The instance owns one pooled `httpx.AsyncClient`
+(created at construction, closed when the fixture tears down), so the
+unit tier exercises the same pooled-client path the app uses.
 
 ## Using the shared fixtures
 
@@ -113,9 +114,11 @@ hindsight_mock.routes["recall"].mock(
   `tests/conftest.py` with a short name and a success `return_value`, and
   define its path constant alongside the existing `RETAIN_PATH` /
   `RECALL_PATH` / … block so route strings stay in one place.
-- **A tier-specific helper** → put it in that tier's `conftest.py`
-  (`tests/unit/conftest.py`), not the top-level one, so it does not leak
-  into unrelated tiers. Follow the `hs_client` shape.
+- **A module-scoped helper** → put it in that module's nearest
+  test-directory `conftest.py` (e.g. `tests/<module>/conftest.py`), not
+  the top-level one, so it does not leak into unrelated tiers. Note that
+  `hs_client` is now top-level (in `tests/conftest.py`), so it stays
+  shared. Follow the `hs_client` shape.
 - Type fixtures with their return/yield type (`-> AsyncIterator[HindsightClient]`,
   `-> Iterator[SimpleNamespace]`) and give them a one-line docstring
   describing what a consumer gets.
@@ -128,7 +131,7 @@ hindsight_mock.routes["recall"].mock(
 When updating an existing test to the shared layout:
 
 1. **Place it in the right tier.** Pure `HindsightClient` shaping goes
-   in `tests/unit/`; anything that drives the FastAPI app via
+   in `tests/hindsight_client/`; anything that drives the FastAPI app via
    `TestClient` goes in `tests/api/`.
 2. **Drop bespoke respx setup.** Remove any local `respx.mock(...)`
    context manager and hard-coded route URLs; accept the
@@ -139,5 +142,5 @@ When updating an existing test to the shared layout:
 4. **Assert bodies via `.calls`.** Read
    `hindsight_mock.routes[name].calls[0].request.content` instead of
    inspecting a locally-held route object.
-5. **Use `hs_client` in the unit tier** rather than constructing a
-   `HindsightClient` by hand.
+5. **Use `hs_client`** (shared from `tests/conftest.py`) rather than
+   constructing a `HindsightClient` by hand.

@@ -4,7 +4,7 @@ These drive the FastAPI app through ``TestClient`` and assert the
 fleet-facing HTTP contract (status codes, response envelopes, error
 surfacing). Hindsight is mocked at the transport layer via the shared
 ``hindsight_mock`` fixture; pure client request/response shaping lives
-in ``tests/unit``.
+in ``tests/hindsight_client``.
 """
 
 from __future__ import annotations

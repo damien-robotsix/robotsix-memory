@@ -30,7 +30,7 @@ modules:
       including its error types.
     paths:
       - src/robotsix_memory/hindsight_client.py
-      - tests/unit/test_hindsight_client.py
+      - tests/hindsight_client/test_hindsight_client.py
     dependencies:
       - logging
 
@@ -83,7 +83,6 @@ modules:
     paths:
       - tests/FIXTURES.md
       - tests/conftest.py
-      - tests/unit/conftest.py
       - tests/unit/test_fixture_consolidation.py
 
   - id: root
